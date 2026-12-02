@@ -1,13 +1,13 @@
--- SQLite schema used by server.mjs (Node 22.13+ built-in node:sqlite).
+-- Shared SQLite/PostgreSQL schema initialized by server.mjs.
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE organizations (
+CREATE TABLE IF NOT EXISTS organizations (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE templates (
+CREATE TABLE IF NOT EXISTS templates (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE templates (
   UNIQUE(org_id, name)
 );
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE users (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE leads (
+CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
@@ -43,10 +43,10 @@ CREATE TABLE leads (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX leads_org_idx ON leads(org_id);
-CREATE INDEX leads_owner_idx ON leads(org_id, assigned_to);
+CREATE INDEX IF NOT EXISTS leads_org_idx ON leads(org_id);
+CREATE INDEX IF NOT EXISTS leads_owner_idx ON leads(org_id, assigned_to);
 
-CREATE TABLE sessions (
+CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at INTEGER NOT NULL

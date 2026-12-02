@@ -10,11 +10,21 @@ Requirements: Node.js 22.13 or newer. No npm packages or network access are need
 2. Run `npm start` (or `node server.mjs`).
 3. Open [http://localhost:3000](http://localhost:3000).
 
-The SQLite database is created in `data/leadzam.sqlite` at first run and seeded with demo users and leads. Delete that database file to reset the demo state. Set `PORT` or `DB_PATH` if needed; see `.env.example` (Node does not load `.env` automatically, so set these in your shell).
+Without `DATABASE_URL`, the SQLite database is created in `data/leadzam.sqlite` at first run and seeded with demo users and leads. Delete that database file to reset the demo state. Set `PORT` or `DB_PATH` if needed; see `.env.example` (Node does not load `.env` automatically, so set these in your shell).
+
+## Deploy to Vercel
+
+The Vercel deployment uses Neon PostgreSQL because serverless instances cannot reliably store changes in a local SQLite file.
+
+1. Import `Krishti26/team_variance` into Vercel.
+2. Create or connect a Neon PostgreSQL database and add its connection string as the `DATABASE_URL` environment variable in the Vercel project settings. Keep the value private.
+3. Deploy with Node.js 22. The database schema and demo data are initialized automatically on the first request.
+
+Without `DATABASE_URL`, local development continues to use SQLite. Vercel deployments should use a Neon connection string; the local SQLite file is not uploaded or used there.
 
 ## Demo accounts
 
-All accounts use a local-only password. Choose a profile on the login page or enter one of these:
+Choose a profile on the login page or enter one of these demo accounts:
 
 | Organisation | Email | Password | What to explore |
 | --- | --- | --- | --- |
@@ -25,7 +35,7 @@ All accounts use a local-only password. Choose a profile on the login page or en
 | Lumen Studio | `owner@lumen.demo` | `demo-lumen` | Separate organisation and independent data |
 | Lumen Studio | `team@lumen.demo` | `demo-team` | Lumen-only assigned queue |
 
-These credentials and the fixed demo password salt exist only to make a disposable local assignment easy to explore. They are not suitable for a deployed service.
+These seeded credentials are public and are intended only for exploring the demo. Do not use this deployment or its credentials for private or real customer data.
 
 ## Feature map
 
@@ -41,11 +51,11 @@ The model separates **what a user may do** (view, create, edit, delete, export, 
 
 Authorization is checked on every API operation and defaults to deny when a permission is absent. This follows OWASP guidance to deny by default and validate permissions on every request ([OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)). Tenant scoping is applied in the database query itself instead of relying on a client-provided organisation ID. The logged-in account determines its tenant; a caller cannot request a different tenant or grant itself a template.
 
-For a focused assignment-sized implementation, the app uses dependency-free browser JavaScript and Node's built-in SQLite. The preferred React/TypeScript/PostgreSQL stack would be a sensible next step for a production team, but would add setup and services not required to demonstrate the authorization rules here. `schema.sql` documents the storage model, and `server.mjs` contains the runnable SQLite schema and seed data so there is one source of truth for the demo.
+For a focused assignment-sized implementation, the app uses dependency-free browser JavaScript, Node's built-in SQLite locally, and Neon PostgreSQL when deployed to Vercel. `schema.sql` documents the shared storage model and is initialized automatically by the server.
 
 ## Security boundaries
 
-This is a local demonstration, not a production-ready CRM. Before deployment, replace demo credentials with a real onboarding/password flow and per-user salt, add password resets, set the cookie's `Secure` flag behind HTTPS, add login rate limiting and audit logging, and use a production database with backups. Sessions use random opaque tokens stored as hashes in SQLite; retain the database file to retain sessions across restarts. The owner account is seeded as a trusted demo administrator and cannot edit its own access. The browser never decides whether an API operation is permitted.
+This is a demonstration, not a production-ready CRM. The seeded demo accounts and passwords are intentionally public and must not be used for real customer data. Before production use, replace demo credentials with a real onboarding/password flow and per-user salt, add password resets, login rate limiting and audit logging, and configure database backups. Sessions use random opaque tokens stored as hashes in the selected database. The owner account is seeded as a trusted demo administrator and cannot edit its own access. The browser never decides whether an API operation is permitted.
 
 ## Walkthrough checklist
 
